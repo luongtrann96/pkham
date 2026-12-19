@@ -936,7 +936,7 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
   </div>
   <div class="sec">
    <h3>Đồng bộ GitHub (thư viện thuốc + đơn mẫu)</h3>
-   <p class="hint">Thư viện thuốc và đơn mẫu dùng chung với trang kê đơn, tự tải từ GitHub mỗi lần mở. Muốn thay đổi tự lưu lên GitHub thì cần mã truy cập (token). <b>Thông tin người bệnh không bao giờ gửi lên GitHub.</b></p>
+   <p class="hint">Thư viện thuốc và đơn mẫu lấy từ kho <b>Donthuoc</b> của trang kê đơn, tự cập nhật khi mở trang, 5 phút một lần và khi quay lại cửa sổ. <b>Không cần mã truy cập:</b> thuốc, đơn mẫu thêm/sửa/xóa ở đây được giữ trên máy và đánh dấu “chờ”; lần sau anh mở khóa trang kê đơn trên cùng máy, trang kê đơn tự đẩy lên GitHub. Chỉ nhập mã nếu muốn đẩy lên ngay từ đây. <b>Thông tin người bệnh không bao giờ gửi lên GitHub.</b></p>
    <div class="row2"><div><label class="lb" for="gh_o">Tài khoản GitHub</label><input id="gh_o" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label class="lb" for="gh_r">Tên kho (repository)</label><input id="gh_r" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
    <label class="lb" for="gh_t">Mã truy cập (token)<span id="gh_emb" style="font-weight:400"></span></label><input id="gh_t" type="password" autocomplete="off" placeholder="github_pat_...">
    <div class="acts"><button class="btn sm pri" id="gh_save">Lưu cài đặt</button><button class="btn sm" id="gh_pull">Tải từ GitHub</button><button class="btn sm" id="gh_push">Đẩy lên GitHub</button><button class="btn sm dng" id="gh_clear">Xóa mã</button></div>
@@ -2602,7 +2602,7 @@ async function ghGet(p){
  const j=await r.json();let list=[];try{list=JSON.parse(fromB64(j.content)||"[]")}catch(e){}
  return {sha:j.sha,list};
 }
-function ghQueue(k){const y=SY[k];if(!ghOn())return;setDirty(y,true);clearTimeout(y.tm);y.tm=setTimeout(()=>ghPush(k),1500);gm("đang chờ lưu "+y.label+"…","warn")}
+function ghQueue(k){const y=SY[k];setDirty(y,true);if(!ghOn()){ghNote();return}clearTimeout(y.tm);y.tm=setTimeout(()=>ghPush(k),1500);gm("đang chờ lưu "+y.label+"…","warn")}
 async function ghPush(k){
  const y=SY[k];
  if(!ghOn()){gm("Cần nhập tài khoản, tên kho và mã truy cập trước.","off");return}
@@ -2614,12 +2614,32 @@ async function ghPush(k){
    const body={message:"Cập nhật "+y.label+" ("+list.length+" mục)",content:toB64(JSON.stringify(list,null,1)),branch:GH.b};
    if(sha)body.sha=sha;
    const r=await api(y.p,"",{method:"PUT",body:JSON.stringify(body)});
-   if(r.ok){setDirty(y,false);gm("đã lưu "+y.label+" lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}));break}
+   if(r.ok){setDirty(y,false);setBase(k,y.clean(list));gm("đã lưu "+y.label+" lúc "+new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}));break}
    if((r.status===409||r.status===422)&&n<1)continue;
    throw r.status;
   }
  }catch(e){gm(ghErr(e),"warn")}
  y.busy=false;if(y.again){y.again=false;ghPush(k)}
+}
+/* ----- Không có mã truy cập: kho Donthuoc là bản chuẩn, phòng khám tự nhận về.
+   Thay đổi làm ở đây được đánh dấu "chờ" (cùng cờ với trang kê đơn), lần sau mở khóa trang kê đơn trên máy này sẽ tự đẩy lên.
+   Gộp 3 chiều: so với bản nhận lần trước (base) để biết máy này đã thêm/sửa/xóa gì, áp lên bản mới trên GitHub. ----- */
+const BASEK={lib:"phongkham_base_lib",tpl:"phongkham_base_tpl"};
+const getBase=k=>{try{const s=localStorage.getItem(BASEK[k]);return s?JSON.parse(s):null}catch(e){return null}};
+const setBase=(k,a)=>{try{localStorage.setItem(BASEK[k],JSON.stringify(a))}catch(e){}};
+const cj=(y,x)=>JSON.stringify(y.clean([x])[0]||null);
+function merge3(y,base,local,remote){
+ const bm=new Map(base.map(x=>[y.key(x),cj(y,x)])),lm=new Set(local.map(y.key)),out=new Map(remote.map(x=>[y.key(x),x]));
+ bm.forEach((v,key)=>{if(!lm.has(key))out.delete(key)});                 // máy này đã xóa
+ local.forEach(x=>{const key=y.key(x);if(bm.get(key)!==cj(y,x))out.set(key,x)});   // máy này đã thêm / sửa
+ return [...out.values()];
+}
+function sameList(y,a,b){const f=l=>l.map(x=>cj(y,x)).sort().join("\n");return a.length===b.length&&f(a)===f(b)}
+let ghAt=0;
+function ghNote(){
+ const n=Object.values(SY).filter(isDirty).map(y=>y.label);
+ gm(n.length?"có thay đổi "+n.join(", ")+" trên máy này, sẽ tự đẩy lên GitHub khi anh mở khóa trang kê đơn trên máy này"
+  :"đã nhận thư viện và đơn mẫu từ trang kê đơn"+(ghAt?" lúc "+tstr(ghAt):""),n.length?"warn":"off");
 }
 /* replace=true: lấy bản trên GitHub làm chuẩn; false: gộp, giữ cả mục chỉ có trên máy này */
 async function ghPull(k,replace,manual){
@@ -2635,6 +2655,15 @@ async function ghPull(k,replace,manual){
   }
   const local=y.get().slice(),m=new Map(),rl=y.clean(list);
   const alpha=k==="lib"&&!isTidy(rl);
+  if(!ghOn()){
+   const base=getBase(k);let res;
+   if(base)res=merge3(y,base,local,rl);
+   else if(isDirty(y)){const u=new Map(rl.map(x=>[y.key(x),x]));local.forEach(x=>{if(!u.has(y.key(x)))u.set(y.key(x),x)});res=[...u.values()]}
+   else res=rl;
+   setBase(k,rl);y.set(res);if(k==="lib")tidyLib(alpha);y.after();
+   setDirty(y,!sameList(y,y.get(),rl));ghAt=Date.now();ghNote();return;
+  }
+  setBase(k,rl);
   rl.forEach(x=>{const key=y.key(x);if(k==="lib"&&m.has(key)&&!x.g)x.g=m.get(key).g;m.set(key,x)});
   let extra=0;
   if(!replace||!exists)local.forEach(x=>{const key=y.key(x);if(!m.has(key)){m.set(key,x);extra++}});
@@ -2654,10 +2683,21 @@ $("#gh_save").onclick=()=>{
 $("#gh_pull").onclick=()=>{ghPull("lib",false,true);ghPull("tpl",false,true)};
 $("#gh_push").onclick=()=>{ghPush("lib");ghPush("tpl")};
 $("#gh_clear").onclick=()=>{GH.t="";GHE=false;GH.off=true;persistGH();ghFields();gm("đã xóa mã truy cập khỏi máy này.","off")};
+function ghSync(){Object.keys(SY).forEach(k=>{const y=SY[k];if(y.busy)return;if(ghOn()&&isDirty(y))ghPush(k);else ghPull(k,ghOn(),false)})}
+let ghLast=0;
 function ghStartup(){
  if(!isTidy()){tidyLib(true);storeLib();renderLib()}
- Object.keys(SY).forEach(k=>{if(ghOn()&&isDirty(SY[k]))ghPush(k);else ghPull(k,ghOn(),false)});
+ ghLast=Date.now();ghSync();
 }
+/* Tự nhận bản mới từ kho Donthuoc: 5 phút/lần và khi quay lại cửa sổ (không làm khi đang sửa thư viện/đơn mẫu) */
+function ghAuto(force){
+ if(document.hidden||(!force&&Date.now()-ghLast<60e3))return;
+ const a=document.activeElement;if(document.querySelector("dialog[open]")||(a&&a.closest&&a.closest("#p_lib,#p_tpl")))return;
+ ghLast=Date.now();ghSync();
+}
+setInterval(()=>ghAuto(true),5*60e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)ghAuto(false)});
+addEventListener("online",()=>ghAuto(true));
 
 /* ===================== DỮ LIỆU MẪU ===================== */
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
