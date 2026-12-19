@@ -1,0 +1,90 @@
+[
+ {
+  "name": "Kháng sinh NL",
+  "dx": "Sau phẫu thuật thoát vị bẹn phải thường",
+  "drugs": [
+   {
+    "n": "Vigentin 875/125mg",
+    "a": "Amoxicillin + Clavulanic",
+    "g": "Kháng sinh",
+    "q": "14",
+    "days": "10",
+    "unit": "viên",
+    "how": "Uống",
+    "m": "1",
+    "t": "",
+    "e": "1",
+    "when": "sau ăn",
+    "free": ""
+   },
+   {
+    "n": "Flagyl 250 mg",
+    "a": "Metronidazol",
+    "g": "Kháng sinh",
+    "q": "20",
+    "days": "7",
+    "unit": "viên",
+    "how": "Uống",
+    "m": "2",
+    "t": 0,
+    "e": "2",
+    "when": "sau ăn",
+    "free": ""
+   }
+  ]
+ },
+ {
+  "name": "Phì đại [tăng sản] tuyến tiền liệt có biến chứng tắc nghẽn đường tiểu dưới",
+  "dx": "Phì đại [tăng sản] tuyến tiền liệt có biến chứng tắc nghẽn đường tiểu dưới",
+  "drugs": [
+   {
+    "n": "Xatral XL 10mg",
+    "a": "Alfuzosin",
+    "g": "Tiền liệt tuyến (Alpha-blockers)",
+    "q": "",
+    "days": "10",
+    "unit": "viên",
+    "how": "Uống",
+    "m": "",
+    "t": 0,
+    "e": 1,
+    "when": "sau ăn",
+    "free": "Uống 01 viên lúc 20h tối"
+   }
+  ]
+ },
+ {
+  "name": "VRT",
+  "dx": "",
+  "drugs": [
+   {
+    "n": "Vigentin 500/62.5mg",
+    "a": "Amoxicillin + Clavulanic",
+    "g": "Kháng sinh",
+    "q": "14",
+    "days": "10",
+    "unit": "viên",
+    "how": "Uống",
+    "m": "1",
+    "t": "",
+    "e": "1",
+    "when": "sau ăn",
+    "free": ""
+   },
+   {
+    "n": "Flagyl 250 mg",
+    "a": "Metronidazol",
+    "g": "Kháng sinh",
+    "q": "20",
+    "days": "7",
+    "unit": "viên",
+    "how": "Uống",
+    "m": "2",
+    "t": 0,
+    "e": "2",
+    "when": "sau ăn",
+    "free": ""
+   }
+  ]
+ }
+]

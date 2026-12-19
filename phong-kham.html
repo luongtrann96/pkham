@@ -936,7 +936,7 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
   </div>
   <div class="sec">
    <h3>Đồng bộ GitHub (thư viện thuốc + đơn mẫu)</h3>
-   <p class="hint">Thư viện thuốc và đơn mẫu lấy từ kho <b>Donthuoc</b> của trang kê đơn, tự cập nhật khi mở trang, 5 phút một lần và khi quay lại cửa sổ. <b>Không cần mã truy cập:</b> thuốc, đơn mẫu thêm/sửa/xóa ở đây được giữ trên máy và đánh dấu “chờ”; lần sau anh mở khóa trang kê đơn trên cùng máy, trang kê đơn tự đẩy lên GitHub. Chỉ nhập mã nếu muốn đẩy lên ngay từ đây. <b>Thông tin người bệnh không bao giờ gửi lên GitHub.</b></p>
+   <p class="hint">Thư viện thuốc và đơn mẫu của phòng khám nằm trong kho <b>pkham</b>, <b>chạy riêng</b>, không ảnh hưởng trang kê đơn (kho Donthuoc). Tự cập nhật khi mở trang, 5 phút một lần và khi quay lại cửa sổ. Thêm/sửa/xóa thuốc sẽ tự lưu lên GitHub khi trang đã được khóa bằng công cụ mã hóa (có gắn mã truy cập); chưa có mã thì chỉ lưu trên máy này. <b>Thông tin người bệnh không bao giờ gửi lên GitHub.</b></p>
    <div class="row2"><div><label class="lb" for="gh_o">Tài khoản GitHub</label><input id="gh_o" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label class="lb" for="gh_r">Tên kho (repository)</label><input id="gh_r" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
    <label class="lb" for="gh_t">Mã truy cập (token)<span id="gh_emb" style="font-weight:400"></span></label><input id="gh_t" type="password" autocomplete="off" placeholder="github_pat_...">
    <div class="acts"><button class="btn sm pri" id="gh_save">Lưu cài đặt</button><button class="btn sm" id="gh_pull">Tải từ GitHub</button><button class="btn sm" id="gh_push">Đẩy lên GitHub</button><button class="btn sm dng" id="gh_clear">Xóa mã</button></div>
@@ -957,13 +957,15 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
    PHÒNG KHÁM – đón tiếp, khám bệnh, kê đơn, thu tiền, lịch hẹn, doanh thu
    • Dữ liệu người bệnh chỉ lưu trên máy này (IndexedDB của trình duyệt),
      không bao giờ gửi lên GitHub. Sao lưu bằng file trong Cài đặt.
-   • Thư viện thuốc + đơn mẫu: dùng chung với trang kê đơn
-     (cùng khóa localStorage, cùng file thu-vien-thuoc.json / don-mau.json trên GitHub,
-     giữ nguyên định dạng cũ).
+   • Thư viện thuốc + đơn mẫu: RIÊNG của phòng khám (khóa localStorage riêng, file
+     thu-vien-thuoc.json / don-mau.json trong kho pkham), chạy độc lập với trang kê đơn.
+     Định dạng file giữ nguyên như trang kê đơn. Lần đầu mở: chép một bản từ trang kê đơn trên máy này.
    ===================================================================== */
 const SIG_EMBED="";   // chữ ký gắn sẵn (công cụ mã hóa tự điền; để trống)
 const GH_EMBED="";    // token GitHub gắn sẵn (công cụ mã hóa tự điền; để trống)
-const LK="donthuoc_lib_v1",TK="donthuoc_tpl_v1",XK="donthuoc_recent",THK="donthuoc_theme2",GK="donthuoc_gh",SKD="donthuoc_sig";   // dùng chung với trang kê đơn
+const LK="phongkham_lib_v1",TK="phongkham_tpl_v1",XK="phongkham_recent",THK="phongkham_theme",GK="phongkham_gh";   // riêng của phòng khám
+const SKD="donthuoc_sig";   // chữ ký của trang kê đơn trên máy này: chỉ đọc, dùng khi phòng khám chưa có chữ ký riêng
+const OLDK={[LK]:"donthuoc_lib_v1",[TK]:"donthuoc_tpl_v1",[XK]:"donthuoc_recent",[THK]:"donthuoc_theme2"};   // chép một lần từ trang kê đơn
 const SK="phongkham_sig",PVK="phongkham_pv",DBNAME="phongkham_db";
 const UNITS=["viên","gói","ống","hộp","chai","lọ","tuýp","vỉ","túi"];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -980,7 +982,7 @@ const dowOf=s=>DOW[pdate(s).getDay()];
 const weekStart=s=>{const d=pdate(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return dstr(d)};
 const tstr=ts=>{const d=new Date(ts);return p2(d.getHours())+":"+p2(d.getMinutes())};
 const dOf=ts=>dstr(new Date(ts));
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const LS={get(k,d){try{let v=localStorage.getItem(k);if(v==null&&OLDK[k]){v=localStorage.getItem(OLDK[k]);if(v!=null)localStorage.setItem(k,v)}return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[đĐ]/g,"d").toLowerCase();
@@ -1306,7 +1308,7 @@ document.addEventListener("keydown",e=>{
 
 /* ===== Giao diện sáng / tối (dùng chung với trang kê đơn) ===== */
 function setTheme(k){if(!["light","teal","dark"].includes(k))k="light";document.documentElement.dataset.theme=k;$$("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===k));try{localStorage.setItem(THK,k)}catch(e){}}
-setTheme((()=>{try{return localStorage.getItem(THK)||"light"}catch(e){return "light"}})());
+setTheme((()=>{try{return localStorage.getItem(THK)||localStorage.getItem(OLDK[THK])||"light"}catch(e){return "light"}})());
 $("#today").textContent=new Date().toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
 
 /* =====================================================================
@@ -1515,7 +1517,7 @@ const cleanDrugs=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.n==="string"&&
 let LIB=cleanDrugs(LS.get(LK,[]));
 const storeLib=()=>LS.set(LK,LIB);
 const saveLib=()=>{tidyLib(false);storeLib();ghQueue("lib")};
-let editI=-1,editG=null,rmI=-1,rmT;const collapsed=new Set(LS.get("donthuoc_collapsed",[]));
+let editI=-1,editG=null,rmI=-1,rmT;const collapsed=new Set(LS.get("phongkham_collapsed",[]));
 const gname=d=>(d.g||"").trim();
 const gkey=d=>gname(d).toLowerCase();
 const same=(a,b)=>a.n.trim().toLowerCase()===b.n.trim().toLowerCase();
@@ -1583,7 +1585,7 @@ $("#lf").addEventListener("input",renderLib);
 $("#lib").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const D=b.dataset;
  if(D.use!==undefined){addDrug(LIB[+D.use])}
- else if(D.tg!==undefined){collapsed.has(D.tg)?collapsed.delete(D.tg):collapsed.add(D.tg);LS.set("donthuoc_collapsed",[...collapsed]);renderLib()}
+ else if(D.tg!==undefined){collapsed.has(D.tg)?collapsed.delete(D.tg):collapsed.add(D.tg);LS.set("phongkham_collapsed",[...collapsed]);renderLib()}
  else if(D.gu!==undefined){moveGroup(D.gu,-1)}
  else if(D.gd!==undefined){moveGroup(D.gd,1)}
  else if(D.du!==undefined){moveDrug(+D.du,-1)}
@@ -1593,7 +1595,7 @@ $("#lib").addEventListener("click",e=>{
   const v=$("#gin").value.trim();if(!v){$("#gin").focus();toast("Tên nhóm không được để trống");return}
   const merge=v.toLowerCase()!==D.gok&&groupNames().some(n=>n.toLowerCase()===v.toLowerCase());
   LIB.forEach(d=>{if(gkey(d)===D.gok)d.g=v});
-  if(collapsed.has(D.gok)){collapsed.delete(D.gok);collapsed.add(v.toLowerCase());LS.set("donthuoc_collapsed",[...collapsed])}
+  if(collapsed.has(D.gok)){collapsed.delete(D.gok);collapsed.add(v.toLowerCase());LS.set("phongkham_collapsed",[...collapsed])}
   editG=null;saveLib();renderLib();toast(merge?"Đã gộp vào nhóm “"+v+"”":"Đã đổi tên nhóm thành “"+v+"”");
  }
  else if(D.gno!==undefined){editG=null;renderLib()}
@@ -2564,22 +2566,23 @@ $("#bk_f").onchange=e=>{
  r.readAsText(f);
 };
 
-/* ===================== ĐỒNG BỘ GITHUB (thư viện thuốc + đơn mẫu, như trang kê đơn) ===================== */
+/* ===================== ĐỒNG BỘ GITHUB (thư viện thuốc + đơn mẫu riêng của phòng khám, kho pkham) ===================== */
 let GH={o:"",r:"",t:"",b:"main"};
 try{Object.assign(GH,JSON.parse(localStorage.getItem(GK)||"{}"))}catch(e){}
 let EMB={};try{const s=String(GH_EMBED||"").trim();if(s)EMB=s[0]==="{"?JSON.parse(s):{t:s}}catch(e){EMB={}}
 let GHE=false;   // đang dùng token gắn sẵn trong trang (không ghi vào bộ nhớ máy)
 if(!GH.t&&EMB.t&&!GH.off){GH.t=EMB.t;GHE=true}
-/* Thư viện thuốc + đơn mẫu LUÔN lấy từ kho của trang kê đơn (Donthuoc), dù trang phòng khám nằm ở kho nào */
-const SRC_O="luongtrann96",SRC_R="Donthuoc";
-if(!GH.o){GH.o=EMB.o||SRC_O;GH.r=EMB.o?(EMB.r||SRC_R):SRC_R}
+/* Thư viện thuốc + đơn mẫu của phòng khám nằm trong kho pkham (độc lập với kho Donthuoc của trang kê đơn).
+   Bỏ qua tên kho có thể gắn kèm mã (công cụ mã hóa dùng chung với trang kê đơn), chỉ lấy mã. */
+const SRC_O="luongtrann96",SRC_R="pkham";
+if(!GH.o){GH.o=SRC_O;GH.r=SRC_R}
 if(!GH.r)GH.r=SRC_R;
 const GHO=()=>GH.o||SRC_O,GHR=()=>GH.r||SRC_R;
 function persistGH(){const o=Object.assign({},GH);if(GHE)o.t="";try{localStorage.setItem(GK,JSON.stringify(o))}catch(e){}}
 function ghFields(){$("#gh_o").value=GH.o;$("#gh_r").value=GH.r;$("#gh_t").value=GHE?"":GH.t;$("#gh_emb").textContent=GHE?" · đang dùng mã gắn sẵn trong trang":GH.off&&EMB.t?" · đã tắt mã gắn sẵn":""}
 const SY={
- lib:{p:"thu-vien-thuoc.json",dk:"donthuoc_gh_dirty",label:"thư viện",get:()=>LIB,set:a=>{LIB=a},key:x=>x.n.trim().toLowerCase(),clean:cleanDrugs,after:()=>{storeLib();renderLib();if(CUR.s==="danhmuc")dmDrugs()}},
- tpl:{p:"don-mau.json",dk:"donthuoc_gh_dirty_tpl",label:"đơn mẫu",get:()=>TPL,set:a=>{TPL=a},key:x=>x.name.trim().toLowerCase(),clean:cleanTpl,after:()=>{storeTpl();renderTpl()}}
+ lib:{p:"thu-vien-thuoc.json",dk:"phongkham_gh_dirty",label:"thư viện",get:()=>LIB,set:a=>{LIB=a},key:x=>x.n.trim().toLowerCase(),clean:cleanDrugs,after:()=>{storeLib();renderLib();if(CUR.s==="danhmuc")dmDrugs()}},
+ tpl:{p:"don-mau.json",dk:"phongkham_gh_dirty_tpl",label:"đơn mẫu",get:()=>TPL,set:a=>{TPL=a},key:x=>x.name.trim().toLowerCase(),clean:cleanTpl,after:()=>{storeTpl();renderTpl()}}
 };
 const ghOn=()=>!!(GH.t&&GH.o&&GH.r);
 function gm(t,state){$("#ghmsg").textContent=t;$("#sbgh").innerHTML=ghOn()||state?`<span class="dot ${state==="warn"?"warn":state==="off"?"off":""}"></span>GitHub: ${esc(t)}`:""}
@@ -2621,8 +2624,8 @@ async function ghPush(k){
  }catch(e){gm(ghErr(e),"warn")}
  y.busy=false;if(y.again){y.again=false;ghPush(k)}
 }
-/* ----- Không có mã truy cập: kho Donthuoc là bản chuẩn, phòng khám tự nhận về.
-   Thay đổi làm ở đây được đánh dấu "chờ" (cùng cờ với trang kê đơn), lần sau mở khóa trang kê đơn trên máy này sẽ tự đẩy lên.
+/* ----- Không có mã truy cập: kho pkham là bản chuẩn, phòng khám tự nhận về.
+   Thay đổi làm ở đây giữ trên máy và đánh dấu "chờ"; khi có mã (trang đã khóa bằng công cụ mã hóa) sẽ tự đẩy lên.
    Gộp 3 chiều: so với bản nhận lần trước (base) để biết máy này đã thêm/sửa/xóa gì, áp lên bản mới trên GitHub. ----- */
 const BASEK={lib:"phongkham_base_lib",tpl:"phongkham_base_tpl"};
 const getBase=k=>{try{const s=localStorage.getItem(BASEK[k]);return s?JSON.parse(s):null}catch(e){return null}};
@@ -2638,8 +2641,8 @@ function sameList(y,a,b){const f=l=>l.map(x=>cj(y,x)).sort().join("\n");return a
 let ghAt=0;
 function ghNote(){
  const n=Object.values(SY).filter(isDirty).map(y=>y.label);
- gm(n.length?"có thay đổi "+n.join(", ")+" trên máy này, sẽ tự đẩy lên GitHub khi anh mở khóa trang kê đơn trên máy này"
-  :"đã nhận thư viện và đơn mẫu từ trang kê đơn"+(ghAt?" lúc "+tstr(ghAt):""),n.length?"warn":"off");
+ gm(n.length?"có thay đổi "+n.join(", ")+" chỉ lưu trên máy này (chưa có mã truy cập để lưu lên GitHub)"
+  :"đã nhận thư viện và đơn mẫu từ kho pkham"+(ghAt?" lúc "+tstr(ghAt):""),n.length?"warn":"off");
 }
 /* replace=true: lấy bản trên GitHub làm chuẩn; false: gộp, giữ cả mục chỉ có trên máy này */
 async function ghPull(k,replace,manual){
