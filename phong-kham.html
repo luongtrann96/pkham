@@ -928,33 +928,34 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
    <p class="hint">Dữ liệu được lưu thêm trong Google Drive của anh (thư mục <b>PhongKham_DuLieu</b>) và các máy đã nối cùng thấy, chậm khoảng nửa phút. Gồm cả thư viện thuốc, đơn mẫu, bảng giá. <b>Không gửi gì lên GitHub.</b></p>
    <details class="drvhelp"><summary>Cách cài lần đầu (làm một lần, trên máy tính)</summary>
     <ol>
-     <li>Bấm <b>Chép đoạn mã</b> ở dưới.</li>
+     <li>Bấm <b>Chép đoạn mã</b> ở dưới (mã bí mật được tạo và điền sẵn).</li>
      <li>Mở <b>script.google.com</b>, đăng nhập Gmail, bấm <b>Dự án mới</b>. Xóa hết chữ có sẵn, dán (Ctrl+V), bấm Lưu.</li>
-     <li>Ở thanh trên chọn hàm <b>caiDat</b>, bấm <b>Chạy</b>, rồi cho phép quyền (nếu Google cảnh báo chưa xác minh: bấm <b>Nâng cao</b> → <b>Đi tới dự án</b>). Chép <b>MÃ BÍ MẬT</b> hiện ở Nhật ký thực thi.</li>
-     <li>Bấm <b>Triển khai → Triển khai mới</b>, chọn loại <b>Ứng dụng web</b>. Thực thi: <b>Tôi</b>. Người có quyền truy cập: <b>Bất kỳ ai</b>. Bấm Triển khai rồi chép <b>URL ứng dụng web</b>.</li>
-     <li>Dán URL và mã bí mật vào hai ô dưới, bấm <b>Kết nối</b>. Máy thứ hai chỉ cần làm bước này.</li>
+     <li>Bấm <b>Triển khai → Triển khai mới</b>, bấm hình bánh răng chọn <b>Ứng dụng web</b>. Thực thi: <b>Tôi</b>. Người có quyền truy cập: <b>Bất kỳ ai</b>. Bấm Triển khai rồi cho phép quyền (nếu Google cảnh báo chưa xác minh: <b>Nâng cao</b> → <b>Đi tới dự án</b>). Chép <b>URL ứng dụng web</b>.</li>
+     <li>Dán URL vào ô dưới, bấm <b>Kết nối</b>.</li>
     </ol>
-    <p class="hint">“Bất kỳ ai” nghĩa là địa chỉ mở được từ internet, nhưng phải đúng mã bí mật mới đọc, ghi được dữ liệu. Đừng gửi mã cho ai và nên bật xác minh 2 bước cho Gmail.</p>
+    <p class="hint">Máy khác: ở máy đã nối bấm <b>Chép mã nối cho máy khác</b>, gửi cho chính mình, dán vào ô URL ở máy kia rồi bấm Kết nối. “Bất kỳ ai” nghĩa là địa chỉ mở được từ internet, nhưng phải đúng mã bí mật mới đọc, ghi được dữ liệu. Nên bật xác minh 2 bước cho Gmail.</p>
    </details>
    <div class="acts"><button class="btn sm" id="drv_copy">Chép đoạn mã</button><span class="msg" id="drv_copymsg"></span></div>
    <textarea id="drv_code" rows="6" hidden readonly></textarea>
    <label class="lb" for="drv_url">URL ứng dụng web</label><input id="drv_url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
    <label class="lb" for="drv_key">Mã bí mật</label><input id="drv_key" type="password" autocomplete="off">
-   <div class="acts"><button class="btn sm pri" id="drv_save">Kết nối</button><button class="btn sm" id="drv_now" hidden>Đồng bộ ngay</button><button class="btn sm dng" id="drv_off" hidden>Ngắt kết nối</button></div>
+   <div class="acts"><button class="btn sm pri" id="drv_save">Kết nối</button><button class="btn sm" id="drv_now" hidden>Đồng bộ ngay</button><button class="btn sm dng" id="drv_off" hidden>Ngắt kết nối</button><button class="btn sm" id="drv_share" hidden>Chép mã nối cho máy khác</button></div>
    <p class="msg" id="drv_msg">Chưa kết nối.</p>
   </div>
 <script type="text/plain" id="gsCode">/**
  * PHÒNG KHÁM – lưu và đồng bộ dữ liệu lên Google Drive của chính bác sĩ.
  *
  * Cài đặt (làm một lần):
- *   1. Vào script.google.com → Dự án mới → xóa hết chữ có sẵn → dán toàn bộ đoạn này → bấm Lưu.
- *   2. Chọn hàm "caiDat" ở thanh trên → Chạy → cho phép quyền → xem "Nhật ký thực thi" để lấy MÃ BÍ MẬT.
- *   3. Triển khai → Triển khai mới → Ứng dụng web → Thực thi: Tôi · Người có quyền truy cập: Bất kỳ ai.
- *   4. Dán địa chỉ (đuôi /exec) và mã bí mật vào Cài đặt của phần mềm phòng khám.
+ *   1. Trong phần mềm phòng khám: Cài đặt → Đồng bộ Google Drive → "Chép đoạn mã".
+ *   2. Vào script.google.com → Dự án mới → xóa hết chữ có sẵn → dán → bấm Lưu.
+ *   3. Triển khai → Triển khai mới → Ứng dụng web → Thực thi: Tôi · Người có quyền truy cập: Bất kỳ ai
+ *      → Triển khai → cho phép quyền → chép URL (đuôi /exec).
+ *   4. Dán URL vào phần mềm và bấm Kết nối.
  *
  * Dữ liệu nằm trong thư mục "PhongKham_DuLieu" trên Drive. Đừng chia sẻ thư mục này,
  * đừng sửa tay bảng tính, và không đưa mã bí mật cho người ngoài.
  */
+var MA_SAN = '';       // mã bí mật: phần mềm tự điền khi bấm "Chép đoạn mã"
 var THU_MUC = 'PhongKham_DuLieu';
 var SO_O = 8;          // số ô tối đa cho một mục (mỗi ô 45.000 ký tự)
 var CO_O = 45000;
@@ -962,7 +963,7 @@ var GIU_BAN_NGAY = 14; // giữ bản sao lưu 14 ngày gần nhất
 
 function caiDat() {
   var P = PropertiesService.getScriptProperties();
-  var key = P.getProperty('KEY');
+  var key = MA_SAN || P.getProperty('KEY');
   if (!key) {
     key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
     P.setProperty('KEY', key);
@@ -1015,7 +1016,7 @@ function doGet() { return tra_({ ok: true, msg: 'Phong kham: san sang' }); }
 function doPost(e) {
   var q;
   try { q = JSON.parse(e.postData.contents); } catch (x) { return tra_({ ok: false, err: 'bad' }); }
-  var key = PropertiesService.getScriptProperties().getProperty('KEY');
+  var key = MA_SAN || PropertiesService.getScriptProperties().getProperty('KEY');
   if (!key || q.key !== key) return tra_({ ok: false, err: 'key' });
   var khoa = LockService.getScriptLock();
   if (!khoa.tryLock(25000)) return tra_({ ok: false, err: 'busy' });
@@ -2649,7 +2650,7 @@ $("#dm_drugs").addEventListener("change",e=>{if(e.target.dataset.dk!==undefined)
    Dữ liệu vẫn nằm trên máy như cũ; thêm một bản trong Google Drive của bác sĩ qua Apps Script (drive.gs).
    Mỗi mục có "u" (lúc sửa). Máy chủ chỉ nhận bản sửa nếu máy gửi đang cầm đúng bản mới nhất,
    nếu không thì trả bản mới nhất về để máy gộp theo từng ô rồi gửi lại. */
-const DRVK="phongkham_drive";                       // {url,key,at} trên máy này
+const DRVK="phongkham_drive",DRVKEY="phongkham_drive_key";   // {url,key,at} trên máy này · mã đã điền vào đoạn mã
 const DRV_URL=/^https:\/\/script\.google\.com\/[^?#\s]+\/exec$/;
 const DRV_KV=["clinic","svc","sell","dprice","lib","tpl"];
 let DRV=LS.get(DRVK,null);
@@ -2840,25 +2841,34 @@ function drvStatus(st){
  sb.innerHTML=on?`<span class="dot ${st==="err"?"err":st==="run"?"warn":""}"></span>Drive: ${esc(t)}`:"";
  msg.textContent=!on?(MEMONLY?"Trình duyệt này không cho lưu cơ sở dữ liệu nên không đồng bộ được.":"Chưa kết nối."):st==="err"?drvErrTxt:st==="run"?"Đang đồng bộ…":at?"Đang đồng bộ tự động. Lần gần nhất: "+at+".":"Đã lưu cài đặt, đang chờ đồng bộ.";
 
- bkStatus();$("#drv_off").hidden=!on;$("#drv_now").hidden=!on;
+ bkStatus();$("#drv_off").hidden=!on;$("#drv_now").hidden=!on;$("#drv_share").hidden=!on;
  $("#sbpriv").textContent=on?"Dữ liệu người bệnh lưu trên máy này và trong Google Drive của anh.":"Dữ liệu người bệnh chỉ lưu trên máy này.";
 }
-function drvOff(){DRV=null;try{localStorage.removeItem(DRVK)}catch(e){}clearTimeout(drvT);sdbReset().catch(()=>{});$("#drv_url").value="";$("#drv_key").value="";drvStatus()}
+function drvOff(){DRV=null;try{localStorage.removeItem(DRVK);localStorage.removeItem(DRVKEY)}catch(e){}clearTimeout(drvT);sdbReset().catch(()=>{});$("#drv_url").value="";$("#drv_key").value="";drvStatus()}
 function drvInit(){
- $("#drv_url").value=DRV&&DRV.url||"";$("#drv_key").value=DRV&&DRV.key||"";
+ $("#drv_url").value=DRV&&DRV.url||"";$("#drv_key").value=DRV&&DRV.key||LS.get(DRVKEY,"");
  $("#drv_save").onclick=async()=>{
-  const url=$("#drv_url").value.trim(),key=$("#drv_key").value.trim();
+  let url=$("#drv_url").value.trim(),key=$("#drv_key").value.trim();
+  const h=url.indexOf("#");if(h>0){key=url.slice(h+1).trim();url=url.slice(0,h);$("#drv_url").value=url;$("#drv_key").value=key}   // "mã nối" chép từ máy khác
   if(MEMONLY){drvStatus();return}
   if(!DRV_URL.test(url)){$("#drv_msg").textContent="Địa chỉ phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec";return}
-  if(!key){$("#drv_msg").textContent="Dán mã bí mật lấy từ Nhật ký thực thi của hàm caiDat.";return}
+  if(!key){$("#drv_msg").textContent="Thiếu mã bí mật. Bấm “Chép đoạn mã” để tạo mã, hoặc dán mã nối chép từ máy đã kết nối.";return}
   DRV={url,key};LS.set(DRVK,DRV);drvStatus();await drvSync();
  };
  $("#drv_now").onclick=()=>drvSync();
  $("#drv_off").onclick=e=>confirm2(e.currentTarget,"Bấm lần nữa để ngắt",()=>{drvOff();toast("Đã ngắt Google Drive. Dữ liệu trên máy và trên Drive vẫn còn.")});
  $("#drv_copy").onclick=async()=>{
-  const code=$("#gsCode").textContent.trim()+"\n";
-  try{await navigator.clipboard.writeText(code);$("#drv_copymsg").textContent="Đã chép. Sang script.google.com và dán vào (Ctrl+V)."}
+  let key=$("#drv_key").value.trim();
+  if(!/^[A-Za-z0-9]{16,}$/.test(key)){key=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");$("#drv_key").value=key}
+  LS.set(DRVKEY,key);
+  const code=$("#gsCode").textContent.trim().replace("var MA_SAN = '';","var MA_SAN = '"+key+"';")+"\n";
+  try{await navigator.clipboard.writeText(code);$("#drv_copymsg").textContent="Đã chép (mã bí mật đã điền sẵn). Sang script.google.com và dán vào (Ctrl+V)."}
   catch(e){const t=$("#drv_code");t.value=code;t.hidden=false;t.focus();t.select();$("#drv_copymsg").textContent="Bấm Ctrl+C để chép đoạn mã đang được bôi đen."}
+ };
+ $("#drv_share").onclick=async()=>{
+  if(!drvOn())return;const t=DRV.url+"#"+DRV.key;
+  try{await navigator.clipboard.writeText(t);$("#drv_msg").textContent="Đã chép mã nối. Ở máy kia dán vào ô URL rồi bấm Kết nối. Chỉ gửi cho chính mình."}
+  catch(e){const a=$("#drv_code");a.value=t;a.hidden=false;a.focus();a.select();$("#drv_msg").textContent="Bấm Ctrl+C để chép mã nối đang được bôi đen."}
  };
  setInterval(()=>{if(!document.hidden)drvSync()},30e3);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)drvSoon()});

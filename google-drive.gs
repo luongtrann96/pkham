@@ -2,14 +2,16 @@
  * PHÒNG KHÁM – lưu và đồng bộ dữ liệu lên Google Drive của chính bác sĩ.
  *
  * Cài đặt (làm một lần):
- *   1. Vào script.google.com → Dự án mới → xóa hết chữ có sẵn → dán toàn bộ đoạn này → bấm Lưu.
- *   2. Chọn hàm "caiDat" ở thanh trên → Chạy → cho phép quyền → xem "Nhật ký thực thi" để lấy MÃ BÍ MẬT.
- *   3. Triển khai → Triển khai mới → Ứng dụng web → Thực thi: Tôi · Người có quyền truy cập: Bất kỳ ai.
- *   4. Dán địa chỉ (đuôi /exec) và mã bí mật vào Cài đặt của phần mềm phòng khám.
+ *   1. Trong phần mềm phòng khám: Cài đặt → Đồng bộ Google Drive → "Chép đoạn mã".
+ *   2. Vào script.google.com → Dự án mới → xóa hết chữ có sẵn → dán → bấm Lưu.
+ *   3. Triển khai → Triển khai mới → Ứng dụng web → Thực thi: Tôi · Người có quyền truy cập: Bất kỳ ai
+ *      → Triển khai → cho phép quyền → chép URL (đuôi /exec).
+ *   4. Dán URL vào phần mềm và bấm Kết nối.
  *
  * Dữ liệu nằm trong thư mục "PhongKham_DuLieu" trên Drive. Đừng chia sẻ thư mục này,
  * đừng sửa tay bảng tính, và không đưa mã bí mật cho người ngoài.
  */
+var MA_SAN = '';       // mã bí mật: phần mềm tự điền khi bấm "Chép đoạn mã"
 var THU_MUC = 'PhongKham_DuLieu';
 var SO_O = 8;          // số ô tối đa cho một mục (mỗi ô 45.000 ký tự)
 var CO_O = 45000;
@@ -17,7 +19,7 @@ var GIU_BAN_NGAY = 14; // giữ bản sao lưu 14 ngày gần nhất
 
 function caiDat() {
   var P = PropertiesService.getScriptProperties();
-  var key = P.getProperty('KEY');
+  var key = MA_SAN || P.getProperty('KEY');
   if (!key) {
     key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
     P.setProperty('KEY', key);
@@ -70,7 +72,7 @@ function doGet() { return tra_({ ok: true, msg: 'Phong kham: san sang' }); }
 function doPost(e) {
   var q;
   try { q = JSON.parse(e.postData.contents); } catch (x) { return tra_({ ok: false, err: 'bad' }); }
-  var key = PropertiesService.getScriptProperties().getProperty('KEY');
+  var key = MA_SAN || PropertiesService.getScriptProperties().getProperty('KEY');
   if (!key || q.key !== key) return tra_({ ok: false, err: 'key' });
   var khoa = LockService.getScriptLock();
   if (!khoa.tryLock(25000)) return tra_({ ok: false, err: 'busy' });
