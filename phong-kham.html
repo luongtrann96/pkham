@@ -405,6 +405,8 @@ body.nopv #k_pv{display:inline-flex}
 .plog{margin-top:8px;font-size:12.5px;color:var(--mute)}
 .plog summary{cursor:pointer;font-weight:600;padding:4px 0}
 .plog ul{margin:4px 0 0;padding-left:18px;max-height:220px;overflow:auto}.plog li{margin:3px 0}
+.drvhelp{margin:6px 0;font-size:13px}.drvhelp summary{cursor:pointer;font-weight:600;padding:4px 0}.drvhelp ol{margin:6px 0;padding-left:20px}.drvhelp li{margin:4px 0}
+#drv_code{width:100%;font:12px ui-monospace,monospace}
 .rfbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--dangerbg);font-size:13px}
 @container (max-width:620px){.pedf{grid-template-columns:1fr 1fr}.pedf .wide{grid-column:1/-1}}
 @media (max-width:620px){.pedf{grid-template-columns:1fr 1fr}.pedf .wide,.pedf>.fl:nth-child(2){grid-column:1/-1}}
@@ -581,7 +583,7 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
   <a href="#/benhnhan" data-nav="benhnhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg><span>Bệnh nhân</span></a>
   <a href="#/doanhthu" data-nav="doanhthu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>Doanh thu</span></a>
   <a href="#/danhmuc" data-nav="danhmuc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Danh mục</span></a>
-  <div class="foot">Dữ liệu người bệnh chỉ lưu trên máy này.</div>
+  <div class="foot" id="sbpriv">Dữ liệu người bệnh chỉ lưu trên máy này.</div>
  </nav>
 
  <main class="main" id="main">
@@ -849,6 +851,7 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
  <span><span class="dot" id="sbdot"></span><span id="sbsave">Đã lưu trên máy</span></span>
  <span id="sbbk"></span>
  <span id="sbgh"></span>
+ <span id="sbdr"></span>
  <span class="sp"></span>
  <span class="keys" id="sbkeys"></span>
 </footer>
@@ -921,8 +924,176 @@ dialog::backdrop{background:rgba(8,20,32,.45)}
    <p class="msg" id="sigmsg"></p>
   </div>
   <div class="sec">
+   <h3>Đồng bộ Google Drive (người bệnh, thu tiền, lịch hẹn)</h3>
+   <p class="hint">Dữ liệu được lưu thêm trong Google Drive của anh (thư mục <b>PhongKham_DuLieu</b>) và các máy đã nối cùng thấy, chậm khoảng nửa phút. Gồm cả thư viện thuốc, đơn mẫu, bảng giá. <b>Không gửi gì lên GitHub.</b></p>
+   <details class="drvhelp"><summary>Cách cài lần đầu (làm một lần, trên máy tính)</summary>
+    <ol>
+     <li>Bấm <b>Chép đoạn mã</b> ở dưới.</li>
+     <li>Mở <b>script.google.com</b>, đăng nhập Gmail, bấm <b>Dự án mới</b>. Xóa hết chữ có sẵn, dán (Ctrl+V), bấm Lưu.</li>
+     <li>Ở thanh trên chọn hàm <b>caiDat</b>, bấm <b>Chạy</b>, rồi cho phép quyền (nếu Google cảnh báo chưa xác minh: bấm <b>Nâng cao</b> → <b>Đi tới dự án</b>). Chép <b>MÃ BÍ MẬT</b> hiện ở Nhật ký thực thi.</li>
+     <li>Bấm <b>Triển khai → Triển khai mới</b>, chọn loại <b>Ứng dụng web</b>. Thực thi: <b>Tôi</b>. Người có quyền truy cập: <b>Bất kỳ ai</b>. Bấm Triển khai rồi chép <b>URL ứng dụng web</b>.</li>
+     <li>Dán URL và mã bí mật vào hai ô dưới, bấm <b>Kết nối</b>. Máy thứ hai chỉ cần làm bước này.</li>
+    </ol>
+    <p class="hint">“Bất kỳ ai” nghĩa là địa chỉ mở được từ internet, nhưng phải đúng mã bí mật mới đọc, ghi được dữ liệu. Đừng gửi mã cho ai và nên bật xác minh 2 bước cho Gmail.</p>
+   </details>
+   <div class="acts"><button class="btn sm" id="drv_copy">Chép đoạn mã</button><span class="msg" id="drv_copymsg"></span></div>
+   <textarea id="drv_code" rows="6" hidden readonly></textarea>
+   <label class="lb" for="drv_url">URL ứng dụng web</label><input id="drv_url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+   <label class="lb" for="drv_key">Mã bí mật</label><input id="drv_key" type="password" autocomplete="off">
+   <div class="acts"><button class="btn sm pri" id="drv_save">Kết nối</button><button class="btn sm" id="drv_now" hidden>Đồng bộ ngay</button><button class="btn sm dng" id="drv_off" hidden>Ngắt kết nối</button></div>
+   <p class="msg" id="drv_msg">Chưa kết nối.</p>
+  </div>
+<script type="text/plain" id="gsCode">/**
+ * PHÒNG KHÁM – lưu và đồng bộ dữ liệu lên Google Drive của chính bác sĩ.
+ *
+ * Cài đặt (làm một lần):
+ *   1. Vào script.google.com → Dự án mới → xóa hết chữ có sẵn → dán toàn bộ đoạn này → bấm Lưu.
+ *   2. Chọn hàm "caiDat" ở thanh trên → Chạy → cho phép quyền → xem "Nhật ký thực thi" để lấy MÃ BÍ MẬT.
+ *   3. Triển khai → Triển khai mới → Ứng dụng web → Thực thi: Tôi · Người có quyền truy cập: Bất kỳ ai.
+ *   4. Dán địa chỉ (đuôi /exec) và mã bí mật vào Cài đặt của phần mềm phòng khám.
+ *
+ * Dữ liệu nằm trong thư mục "PhongKham_DuLieu" trên Drive. Đừng chia sẻ thư mục này,
+ * đừng sửa tay bảng tính, và không đưa mã bí mật cho người ngoài.
+ */
+var THU_MUC = 'PhongKham_DuLieu';
+var SO_O = 8;          // số ô tối đa cho một mục (mỗi ô 45.000 ký tự)
+var CO_O = 45000;
+var GIU_BAN_NGAY = 14; // giữ bản sao lưu 14 ngày gần nhất
+
+function caiDat() {
+  var P = PropertiesService.getScriptProperties();
+  var key = P.getProperty('KEY');
+  if (!key) {
+    key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
+    P.setProperty('KEY', key);
+  }
+  bang_();
+  Logger.log('MÃ BÍ MẬT (dán vào phần mềm): ' + key);
+}
+
+function thuMuc_() {
+  var it = DriveApp.getFoldersByName(THU_MUC);
+  while (it.hasNext()) { var f = it.next(); if (!f.isTrashed()) return f; }
+  return DriveApp.createFolder(THU_MUC);
+}
+
+function bang_() {
+  var P = PropertiesService.getScriptProperties();
+  var id = P.getProperty('SHEET');
+  if (id) {
+    try { if (!DriveApp.getFileById(id).isTrashed()) return SpreadsheetApp.openById(id); } catch (e) {}
+  }
+  var ss = SpreadsheetApp.create(THU_MUC);
+  DriveApp.getFileById(ss.getId()).moveTo(thuMuc_());
+  var sh = ss.getSheets()[0];
+  sh.getRange(1, 1, 1, 4).setValues([['ma', 'thu_tu', 'luc_sua', 'da_xoa']]);
+  P.setProperty('SHEET', ss.getId());
+  return ss;
+}
+
+function saoLuu_(ss) {
+  var P = PropertiesService.getScriptProperties();
+  var ngay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  if (P.getProperty('NGAY') === ngay) return;
+  try {
+    var tm = thuMuc_();
+    DriveApp.getFileById(ss.getId()).makeCopy('saoluu-' + ngay, tm);
+    var it = tm.getFiles(), ds = [];
+    while (it.hasNext()) { var f = it.next(); if (f.getName().indexOf('saoluu-') === 0 && !f.isTrashed()) ds.push(f); }
+    ds.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
+    for (var i = GIU_BAN_NGAY; i < ds.length; i++) ds[i].setTrashed(true);
+    P.setProperty('NGAY', ngay);
+  } catch (e) {}
+}
+
+function tra_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() { return tra_({ ok: true, msg: 'Phong kham: san sang' }); }
+
+function doPost(e) {
+  var q;
+  try { q = JSON.parse(e.postData.contents); } catch (x) { return tra_({ ok: false, err: 'bad' }); }
+  var key = PropertiesService.getScriptProperties().getProperty('KEY');
+  if (!key || q.key !== key) return tra_({ ok: false, err: 'key' });
+  var khoa = LockService.getScriptLock();
+  if (!khoa.tryLock(25000)) return tra_({ ok: false, err: 'busy' });
+  try { return tra_(dongBo_(q)); }
+  catch (x) { return tra_({ ok: false, err: String(x) }); }
+  finally { khoa.releaseLock(); }
+}
+
+function dongBo_(q) {
+  var ss = bang_(), sh = ss.getSheets()[0], ds = ss.getId();
+  if (q.ds && q.ds !== ds) return { ok: true, ds: ds, reset: true };
+  var n = sh.getLastRow() - 1;
+  var meta = n > 0 ? sh.getRange(2, 1, n, 4).getValues() : [];
+  var vt = {}, max = 0, i;
+  for (i = 0; i < meta.length; i++) { vt['$' + meta[i][0]] = i; if (Number(meta[i][1]) > max) max = Number(meta[i][1]); }
+  var since = Number(q.since) || 0;
+  if (since > max) return { ok: true, ds: ds, reset: true };
+
+  var accepted = [], xungDot = [], bo = {}, sua = {}, them = [];
+  var changes = q.changes || [];
+  if (changes.length) saoLuu_(ss);
+  changes.forEach(function (c) {
+    var at = vt['$' + c.k], del = c.del ? 1 : 0;
+    if (at !== undefined) {
+      var cu = Number(meta[at][2]);
+      if (cu === c.u && Number(meta[at][3]) === del) { accepted.push(c.k); bo['$' + c.k] = 1; return; }
+      if (c.base !== cu) { xungDot.push(at); bo['$' + c.k] = 1; return; }
+    }
+    var s = del ? '' : JSON.stringify(c.d), o = [];
+    if (s.length > SO_O * CO_O) throw new Error('Muc qua lon: ' + c.k);
+    for (var j = 0; j < SO_O; j++) o.push(j * CO_O < s.length ? '~' + s.substr(j * CO_O, CO_O) : '');
+    max++;
+    var row = [c.k, max, c.u, del].concat(o);
+    if (at !== undefined) sua[at] = row; else them.push(row);
+    accepted.push(c.k); bo['$' + c.k] = 1;
+  });
+
+  Object.keys(sua).forEach(function (at) {
+    var r = sh.getRange(Number(at) + 2, 1, 1, 4 + SO_O);
+    r.setNumberFormat('@'); r.setValues([sua[at]]);
+    meta[at] = sua[at].slice(0, 4);
+  });
+  if (them.length) {
+    var dau = meta.length + 2, can = dau + them.length - 1;
+    if (can > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), can - sh.getMaxRows() + 500);
+    var r2 = sh.getRange(dau, 1, them.length, 4 + SO_O);
+    r2.setNumberFormat('@'); r2.setValues(them);
+    them.forEach(function (row) { meta.push(row.slice(0, 4)); });
+  }
+
+  var chon = [];
+  for (i = 0; i < meta.length; i++) if (Number(meta[i][1]) > since && !bo['$' + meta[i][0]]) chon.push(i);
+  chon.sort(function (a, b) { return Number(meta[a][1]) - Number(meta[b][1]); });
+  var more = chon.length > 300;
+  if (more) chon = chon.slice(0, 300);
+
+  var canDoc = chon.concat(xungDot), tat = null;
+  if (canDoc.length > 20) tat = sh.getRange(2, 5, meta.length, SO_O).getValues();
+  var docDong = function (at) {
+    var o = tat ? tat[at] : sh.getRange(at + 2, 5, 1, SO_O).getValues()[0];
+    var s = '';
+    for (var j = 0; j < SO_O; j++) if (o[j]) s += String(o[j]).slice(1);
+    var del = Number(meta[at][3]);
+    return { k: meta[at][0], u: Number(meta[at][2]), del: del, d: del ? null : JSON.parse(s) };
+  };
+  var rows = [], dai = 0, cuoi = since;
+  for (i = 0; i < chon.length; i++) {
+    var d = docDong(chon[i]);
+    rows.push(d); cuoi = Number(meta[chon[i]][1]);
+    dai += d.d ? JSON.stringify(d.d).length : 50;
+    if (dai > 1500000 && i < chon.length - 1) { more = true; break; }
+  }
+  return { ok: true, ds: ds, rev: more ? cuoi : max, more: more, rows: rows, accepted: accepted, conflicts: xungDot.map(docDong) };
+}
+</script>
+  <div class="sec">
    <h3>Sao lưu dữ liệu người bệnh</h3>
-   <p class="hint">Toàn bộ người bệnh, lượt khám, lịch hẹn, phiếu thu chỉ nằm trong trình duyệt của máy này (không gửi lên mạng). Nếu xóa lịch sử trình duyệt hoặc hỏng máy sẽ mất dữ liệu, vì vậy hãy sao lưu thường xuyên. Trên Chrome / Edge máy tính, bấm <b>Tự sao lưu vào file</b> và chọn một thư mục (ví dụ thư mục Google Drive / OneDrive trên máy): mỗi lần có thay đổi, file tự cập nhật.</p>
+   <p class="hint">Toàn bộ người bệnh, lượt khám, lịch hẹn, phiếu thu nằm trong trình duyệt của máy này (và trong Google Drive của anh nếu đã nối ở mục trên). Nếu xóa lịch sử trình duyệt hoặc hỏng máy sẽ mất dữ liệu, vì vậy hãy sao lưu thường xuyên. Trên Chrome / Edge máy tính, bấm <b>Tự sao lưu vào file</b> và chọn một thư mục (ví dụ thư mục Google Drive / OneDrive trên máy): mỗi lần có thay đổi, file tự cập nhật.</p>
    <div class="acts"><button class="btn sm pri" id="bk_fs">Tự sao lưu vào file</button><button class="btn sm" id="bk_dl">Tải file sao lưu</button><button class="btn sm" id="bk_imp">Khôi phục từ file</button><input type="file" id="bk_f" accept=".json,application/json" hidden></div>
    <p class="msg" id="bkmsg"></p>
   </div>
@@ -1061,8 +1232,9 @@ async function dbLoad(){
  }
  STO.forEach(s=>{MAP[s].clear();DB[s]=DB[s].filter(o=>o&&o.id);DB[s].forEach(o=>MAP[s].set(o.id,o))});
 }
+let onDataChange=null,onDelete=null;   // đồng bộ Google Drive gắn vào khi khởi động
 const PEND=new Map();let pendT=0,CHG=0;   // CHG: số lần thay đổi (để tự sao lưu biết có gì mới)
-function persist(s,key,val){if(key!=="bk")CHG++;PEND.set(s+"|"+key,{s,key,val});clearTimeout(pendT);pendT=setTimeout(flush,300);setSave(1)}
+function persist(s,key,val){if(key!=="bk"){CHG++;if(onDataChange)onDataChange()}PEND.set(s+"|"+key,{s,key,val});clearTimeout(pendT);pendT=setTimeout(flush,300);setSave(1)}
 function requeue(items){items.forEach(it=>{const k=it.s+"|"+it.key;if(!PEND.has(k))PEND.set(k,it)})}
 function flush(){
  clearTimeout(pendT);if(!PEND.size)return;
@@ -1080,7 +1252,7 @@ addEventListener("pagehide",flush);
 function setSave(st){const d=$("#sbdot"),t=$("#sbsave");if(!d)return;d.className="dot"+(st===2?" err":st===1?" warn":"");t.textContent=st===2?"Lỗi lưu dữ liệu – hãy tải file sao lưu ngay (Cài đặt)":st===1?"Đang lưu…":MEMONLY?"Đã lưu (bộ nhớ dự phòng của trình duyệt)":"Đã lưu trên máy"}
 function touch(s,o){o.u=Date.now();if(!MAP[s].has(o.id)){MAP[s].set(o.id,o);DB[s].push(o)}persist(s,o.id,o);bcast({s,o})}
 function put(s,o){touch(s,o);uiSoon()}
-function del(s,id){const o=MAP[s].get(id);if(!o)return;MAP[s].delete(id);const i=DB[s].indexOf(o);if(i>=0)DB[s].splice(i,1);persist(s,id,undefined);bcast({s,id});uiSoon()}
+function del(s,id){const o=MAP[s].get(id);if(!o)return;MAP[s].delete(id);const i=DB[s].indexOf(o);if(i>=0)DB[s].splice(i,1);persist(s,id,undefined);if(onDelete)onDelete(s,o);bcast({s,id});uiSoon()}
 function kvSet(k,v){KV[k]=v;persist("kv",k,v);bcast({s:"kv",k,v})}
 /* Mở 2 tab cùng lúc: tab kia tự cập nhật */
 let BC=null;try{BC=new BroadcastChannel("phongkham_bc")}catch(e){}
@@ -1089,7 +1261,7 @@ if(BC)BC.onmessage=e=>{const m=e.data||{};
  if(m.reload){flush();setTimeout(()=>location.reload(),500);return}
  if(m.s==="kv")KV[m.k]=m.v;
  else if(STO.includes(m.s)){
-  if(m.o){const cur=MAP[m.s].get(m.o.id);if(cur){if(cur===V&&CUR.s==="kham")return;Object.keys(cur).forEach(k=>{if(!(k in m.o))delete cur[k]});Object.assign(cur,m.o)}else{MAP[m.s].set(m.o.id,m.o);DB[m.s].push(m.o)}}
+  if(m.o){const cur=MAP[m.s].get(m.o.id);if(cur){if(cur===V&&CUR.s==="kham"&&!m.drv)return;Object.keys(cur).forEach(k=>{if(!(k in m.o))delete cur[k]});Object.assign(cur,m.o)}else{MAP[m.s].set(m.o.id,m.o);DB[m.s].push(m.o)}}
   else if(m.id){const o=MAP[m.s].get(m.id);if(o){MAP[m.s].delete(m.id);DB[m.s].splice(DB[m.s].indexOf(o),1)}}
  }
  uiSoon(true)};
@@ -2350,7 +2522,7 @@ function tqBanner(){
  if(MEMONLY)h.push(`<div class="banner"><span><b>Trình duyệt đang chặn bộ nhớ chính.</b> Dữ liệu tạm lưu ở bộ nhớ dự phòng (dung lượng nhỏ). Hãy mở trang bằng Chrome / Edge thường (không ẩn danh) và tải file sao lưu thường xuyên.</span></div>`);
  if(!DB.p.length)h.push(`<div class="banner info"><span><b>Chào mừng!</b> Chưa có người bệnh nào. Bắt đầu ở mục <b>Đón tiếp</b>, hoặc tạo dữ liệu mẫu để xem thử các màn hình.</span><span class="sp"></span><button class="btn sm" data-tb="demo">Tạo dữ liệu mẫu</button><a class="btn sm pri" href="#/tiepdon">Đón tiếp người bệnh</a></div>`);
  if(demo)h.push(`<div class="banner info"><span>Đang có <b>${demo} người bệnh mẫu</b> (dữ liệu dùng thử). Xóa đi trước khi dùng thật; dữ liệu thật không bị ảnh hưởng.</span><span class="sp"></span><button class="btn sm" data-tb="undemo">Xóa dữ liệu mẫu</button></div>`);
- if(real&&!BKH&&(age===null||age>=7))h.push(`<div class="banner"><span><b>${age===null?"Chưa sao lưu dữ liệu.":"Đã "+age+" ngày chưa sao lưu."}</b> Dữ liệu người bệnh chỉ nằm trong trình duyệt của máy này.</span><span class="sp"></span><button class="btn sm" data-tb="bk">Tải file sao lưu</button><button class="btn sm" data-tb="set">Cài tự sao lưu</button></div>`);
+ if(real&&!BKH&&!drvOn()&&(age===null||age>=7))h.push(`<div class="banner"><span><b>${age===null?"Chưa sao lưu dữ liệu.":"Đã "+age+" ngày chưa sao lưu."}</b> Dữ liệu người bệnh chỉ nằm trong trình duyệt của máy này.</span><span class="sp"></span><button class="btn sm" data-tb="bk">Tải file sao lưu</button><button class="btn sm" data-tb="set">Cài tự sao lưu</button></div>`);
  $("#tq_banner").innerHTML=h.join("");
 }
 $("#tq_banner").onclick=e=>{const b=e.target.closest("[data-tb]");if(!b)return;const k=b.dataset.tb;if(k==="demo")demoAdd();else if(k==="undemo")confirm2(b,"Bấm lần nữa để xóa",demoDel);else if(k==="bk")bkDownload();else if(k==="set")openSet("bk")};
@@ -2473,6 +2645,230 @@ $("#dm_df").addEventListener("input",dmDrugs);
 $("#dm_drugs").addEventListener("input",e=>{const k=e.target.dataset.dk;if(k===undefined)return;const m=Object.assign({},KV.dprice||{}),v=pnum(e.target.value);if(v)m[k]=v;else delete m[k];KV.dprice=m;clearTimeout(prT);prT=setTimeout(()=>kvSet("dprice",KV.dprice),500)});
 $("#dm_drugs").addEventListener("change",e=>{if(e.target.dataset.dk!==undefined){const v=pnum(e.target.value);e.target.value=v?money(v):""}});
 
+/* ===================== ĐỒNG BỘ GOOGLE DRIVE (người bệnh, lượt khám, lịch hẹn, thu chi) =====================
+   Dữ liệu vẫn nằm trên máy như cũ; thêm một bản trong Google Drive của bác sĩ qua Apps Script (drive.gs).
+   Mỗi mục có "u" (lúc sửa). Máy chủ chỉ nhận bản sửa nếu máy gửi đang cầm đúng bản mới nhất,
+   nếu không thì trả bản mới nhất về để máy gộp theo từng ô rồi gửi lại. */
+const DRVK="phongkham_drive";                       // {url,key,at} trên máy này
+const DRV_URL=/^https:\/\/script\.google\.com\/[^?#\s]+\/exec$/;
+const DRV_KV=["clinic","svc","sell","dprice","lib","tpl"];
+let DRV=LS.get(DRVK,null);
+let drvSdb=null,drvBusy=false,drvAgain=false,drvT=0,drvApplying=false,drvErrTxt="";
+const drvOn=()=>!!(DRV&&DRV.url&&DRV.key)&&!MEMONLY;
+
+/* --- sổ đồng bộ (cơ sở dữ liệu riêng): u = bản đã đồng bộ, j = nội dung lúc đó, t = mục đã xóa, m = thông số --- */
+function sdbOpen(){
+ if(drvSdb)return Promise.resolve(drvSdb);
+ return new Promise((res,rej)=>{const r=indexedDB.open("phongkham_sync",1);
+  r.onupgradeneeded=()=>["u","j","t","m"].forEach(s=>r.result.createObjectStore(s));
+  r.onsuccess=()=>{drvSdb=r.result;res(drvSdb)};r.onerror=()=>rej(r.error)});
+}
+async function sdbAll(name){const d=await sdbOpen(),m=new Map();
+ await new Promise((res,rej)=>{const q=d.transaction(name).objectStore(name).openCursor();q.onsuccess=()=>{const c=q.result;if(c){m.set(c.key,c.value);c.continue()}else res()};q.onerror=()=>rej(q.error)});return m}
+async function sdbGet(name,k){const d=await sdbOpen();return idbReq(d.transaction(name).objectStore(name).get(k))}
+async function sdbWrite(ops){   // [store, key, value|undefined]
+ if(!ops.length)return;const d=await sdbOpen();
+ await new Promise((res,rej)=>{const t=d.transaction(["u","j","t","m"],"readwrite");ops.forEach(([s,k,v])=>v===undefined?t.objectStore(s).delete(k):t.objectStore(s).put(v,k));t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)});
+}
+async function sdbReset(){const d=await sdbOpen();await new Promise((res,rej)=>{const t=d.transaction(["u","j","t","m"],"readwrite");["u","j","t","m"].forEach(s=>t.objectStore(s).clear());t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+
+/* --- mục nào không gửi: dữ liệu mẫu, người bệnh "khám mới" chưa kịp gõ tên --- */
+function drvSkip(s,o){
+ if(o.demo)return true;
+ if(s==="p")return !(o.name||"").trim();
+ if(o.pid){const p=MAP.p.get(o.pid);if(p&&(p.demo||!(p.name||"").trim()))return true}
+ return false;
+}
+function drvDel(s,o){   // gọi từ del(): ghi nhớ để xóa cả trên Drive và máy khác
+ if(!drvOn()||o.demo)return;
+ sdbWrite([["t",s+":"+o.id,Date.now()]]).then(drvSoon).catch(()=>{});
+}
+function drvSoon(){if(!drvOn()||drvApplying)return;clearTimeout(drvT);drvT=setTimeout(drvSync,4000)}
+
+const kvLocal=n=>n==="lib"?(LIB.length?LIB:undefined):n==="tpl"?(TPL.length?TPL:undefined):KV[n];
+async function drvCollect(st){
+ const list=[];let size=0,more=false;
+ const add=(c,json)=>{if(list.length>=150||size>1200000){more=true;return false}list.push({c,json});size+=json.length+80;return true};
+ for(const [k,at] of st.T){const bu=st.U.get(k);
+  if(bu===undefined){await sdbWrite([["t",k,undefined]]);continue}
+  if(!add({k,base:bu,u:at,del:1},""))break}
+ scan:for(const s of STO)for(const o of DB[s]){
+  const k=s+":"+o.id,u=o.u||0;if(st.U.get(k)===u||st.T.has(k)||drvSkip(s,o))continue;
+  const json=JSON.stringify(o);
+  if(!add({k,base:st.U.has(k)?st.U.get(k):null,u,del:0,d:JSON.parse(json)},json))break scan}
+ for(const n of DRV_KV){const val=kvLocal(n),k="k:"+n;if(val===undefined)continue;
+  const json=JSON.stringify(val);if(json===await sdbGet("j",k))continue;
+  add({k,base:st.U.has(k)?st.U.get(k):null,u:Date.now(),del:0,d:JSON.parse(json)},json)}
+ return {list,more};
+}
+
+/* chỉ thay những ô thật sự khác, để màn hình đang mở vẫn trỏ đúng đối tượng */
+function drvAssign(cur,next){
+ Object.keys(cur).forEach(k=>{if(!(k in next))delete cur[k]});
+ Object.keys(next).forEach(k=>{if(JSON.stringify(cur[k])!==JSON.stringify(next[k]))cur[k]=next[k]});
+}
+function drvSetKV(n,val){
+ if(n==="lib"){LIB=cleanDrugs(val);storeLib();renderLib();ghQueue("lib");if(CUR.s==="danhmuc")dmDrugs()}
+ else if(n==="tpl"){TPL=cleanTpl(val);storeTpl();renderTpl();ghQueue("tpl")}
+ else{kvSet(n,val);if(n==="clinic")applyClinic();if(n==="svc")RC.svc=null}
+}
+function drvMergeList(base,local,remote){
+ const J=JSON.stringify,b=new Set((base||[]).map(J)),l=new Set((local||[]).map(J));
+ const out=(remote||[]).filter(x=>{const j=J(x);return !(b.has(j)&&!l.has(j))}),have=new Set(out.map(J));   // bỏ mục máy này đã xóa/sửa
+ (local||[]).forEach(x=>{const j=J(x);if(!b.has(j)&&!have.has(j))out.push(x)});                        // thêm mục máy này mới có
+ return out.sort((x,y)=>(x.at||0)-(y.at||0));
+}
+async function drvApply(r,st,ch){
+ const i=r.k.indexOf(":"),s=r.k.slice(0,i),id=r.k.slice(i+1),k=r.k,ops=[];
+ const bu=st.U.get(k);
+ const done=(u,json)=>{if(u===undefined){st.U.delete(k);ops.push(["u",k,undefined],["j",k,undefined])}else{st.U.set(k,u);ops.push(["u",k,u]);if(json!==undefined)ops.push(["j",k,json])}};
+ const untomb=()=>{st.T.delete(k);ops.push(["t",k,undefined])};
+ if(s==="k"){
+  if(bu===r.u||r.del||!DRV_KV.includes(id))return;
+  const local=kvLocal(id),baseJ=await sdbGet("j",k);let next=r.d;
+  if(local!==undefined){
+   const changed=baseJ!==undefined&&JSON.stringify(local)!==baseJ;
+   if(id==="lib"||id==="tpl"){const y=SY[id];
+    if(changed)next=merge3(y,JSON.parse(baseJ),local,r.d);
+    else if(baseJ===undefined&&isDirty(y)){const m=new Map(r.d.map(x=>[y.key(x),x]));local.forEach(x=>{if(!m.has(y.key(x)))m.set(y.key(x),x)});next=[...m.values()]}}
+   else if(id==="dprice"&&(changed||baseJ===undefined))next=Object.assign({},local,r.d);
+  }
+  if(JSON.stringify(local)!==JSON.stringify(next)){drvSetKV(id,next);ch.n++}
+  done(r.u,JSON.stringify(r.d));
+ }else if(STO.includes(s)){
+  const cur=MAP[s].get(id);
+  if(r.del){
+   if(st.T.has(k)){untomb();done()}
+   else if(cur&&(bu!==undefined?(cur.u||0)!==bu:(cur.u||0)>r.u))done(r.u);   // máy này vừa sửa sau đó -> giữ, gửi lại
+   else{if(cur){MAP[s].delete(id);DB[s].splice(DB[s].indexOf(cur),1);persist(s,id,undefined);bcast({s,id});ch.n++}done()}
+  }else{
+   if(bu===r.u)return;
+   const json=JSON.stringify(r.d);
+   if(st.T.has(k))untomb();
+   if(!cur){MAP[s].set(id,r.d);DB[s].push(r.d);persist(s,id,r.d);bcast({s,o:r.d,drv:1});ch.n++}
+   else{
+    let next=r.d;const dirty=bu===undefined||(cur.u||0)!==bu;
+    if(dirty){const baseJ=bu!==undefined?await sdbGet("j",k):undefined;
+     if(baseJ!==undefined){const base=JSON.parse(baseJ);next=Object.assign({},r.d);
+      new Set([...Object.keys(cur),...Object.keys(base)]).forEach(f=>{if(JSON.stringify(cur[f])!==JSON.stringify(base[f])){if(cur[f]===undefined)delete next[f];else next[f]=cur[f]}});
+      ["pays","plog"].forEach(f=>{if(cur[f]||r.d[f]){const m=drvMergeList(base[f],cur[f],r.d[f]);next[f]=m}});   // tiền: giữ phiếu thu của cả hai máy
+      next.u=Math.max(Date.now(),r.u+1)}
+     else if((cur.u||0)>r.u)next=cur}
+    if(next!==cur){
+     const pays=JSON.stringify(cur.pays);drvAssign(cur,next);persist(s,id,cur);bcast({s,o:cur,drv:1});ch.n++;
+     if(s==="v"&&TT.vid===id&&pays!==JSON.stringify(cur.pays)){TT.ed=-1;ch.pay=true}
+    }
+    if(V&&(cur===V||(s==="p"&&V.pid===id)))ch.exam=true;
+   }
+   done(r.u,json);
+  }
+ }
+ await sdbWrite(ops);
+}
+function drvFixCodes(){   // hai máy cùng tạo người bệnh một lúc -> trùng mã BN: đổi mã người tạo sau
+ const g=new Map();DB.p.forEach(p=>{if(p.demo||!p.code)return;(g.get(p.code)||g.set(p.code,[]).get(p.code)).push(p)});
+ let n=0;g.forEach(l=>{if(l.length<2)return;l.sort((a,b)=>(a.c||0)-(b.c||0)||a.id.localeCompare(b.id));l.slice(1).forEach(p=>{p.code=nextCode();put("p",p);n++})});
+ return n;
+}
+function drvRefresh(ch){
+ if(!ch.n)return;
+ refreshLists();uiSoon();sbData();
+ if(ch.pay&&CUR.s==="thutien"){ttLists();ttBill();toast("Phiếu thu vừa được cập nhật từ máy khác")}
+ const a=document.activeElement;
+ if(ch.exam&&CUR.s==="kham"&&V&&MAP.v.has(V.id)&&!(a&&a.closest&&a.closest("#kForm")))openVisit(V);
+}
+
+async function drvPost(body){
+ let r;try{r=await fetch(DRV.url,{method:"POST",body:JSON.stringify(Object.assign({key:DRV.key},body))})}catch(e){throw "net"}
+ let j;try{j=await r.json()}catch(e){throw "url"}
+ if(!j.ok)throw j.err||"loi";
+ return j;
+}
+async function drvRun(){
+ const ch={n:0,exam:false,pay:false};let extra=0;
+ for(let round=0;round<400;round++){
+  const meta=await sdbAll("m");
+  if(meta.get("url")&&meta.get("url")!==DRV.url)await sdbReset();
+  const st={U:await sdbAll("u"),T:await sdbAll("t")},ds=await sdbGet("m","ds"),since=(await sdbGet("m","rev"))||0;
+  const {list,more}=await drvCollect(st);
+  const res=await drvPost({since,ds:ds||"",changes:list.map(x=>x.c)});
+  if(!drvOn())return ch;   // vừa bấm ngắt kết nối
+  if(res.reset){await sdbReset();await sdbWrite([["m","ds",res.ds],["m","url",DRV.url]]);continue}
+  const ok=new Set(res.accepted||[]);
+  drvApplying=true;
+  try{
+   const ops=[["m","ds",res.ds],["m","url",DRV.url]];
+   list.forEach(({c,json})=>{if(!ok.has(c.k))return;
+    if(c.del){st.U.delete(c.k);st.T.delete(c.k);ops.push(["u",c.k,undefined],["j",c.k,undefined],["t",c.k,undefined])}
+    else{st.U.set(c.k,c.u);ops.push(["u",c.k,c.u],["j",c.k,json])}});
+   await sdbWrite(ops);
+   // người bệnh trước, lượt khám sau (để màn hình không gặp lượt khám chưa có người bệnh)
+   const rows=[...(res.conflicts||[]),...(res.rows||[])].sort((a,b)=>(b.k.startsWith("p:")?1:0)-(a.k.startsWith("p:")?1:0));
+   for(const r of rows)await drvApply(r,st,ch);
+   flush();
+   await sdbWrite([["m","rev",res.rev]]);
+  }finally{drvApplying=false}
+  if(res.more||more)continue;
+  if((res.conflicts||[]).length&&extra++<3)continue;
+  if(drvFixCodes()&&extra++<3)continue;
+  break;
+ }
+ return ch;
+}
+async function drvSync(){
+ if(!drvOn())return;
+ if(drvBusy){drvAgain=true;return}
+ drvBusy=true;clearTimeout(drvT);
+ const job=async lock=>{
+  if(lock===null)return;   // tab khác đang đồng bộ
+  drvStatus("run");
+  const ch=await drvRun();
+  if(!drvOn())return;
+  DRV.at=Date.now();LS.set(DRVK,DRV);drvErrTxt="";drvStatus("ok");drvRefresh(ch);
+ };
+ try{navigator.locks?await navigator.locks.request("phongkham-drive",{ifAvailable:true},job):await job()}
+ catch(e){drvErrTxt=e==="key"?"Sai mã bí mật. Kiểm tra lại mã trong Cài đặt."
+   :e==="url"?"Địa chỉ script không đúng, hoặc khi triển khai chưa chọn “Bất kỳ ai” được truy cập."
+   :e==="net"?"Chưa kết nối được Google (mất mạng?). Dữ liệu vẫn lưu trên máy, sẽ tự gửi lại."
+   :e==="busy"?"Google đang bận, sẽ thử lại.":"Lỗi đồng bộ: "+(e&&e.message||e);
+  drvStatus("err")}
+ drvBusy=false;if(drvAgain){drvAgain=false;drvSoon()}
+}
+function drvStatus(st){
+ const on=drvOn(),sb=$("#sbdr"),msg=$("#drv_msg"),at=on&&DRV.at?(dOf(DRV.at)===todayStr()?tstr(DRV.at):fmtD(dOf(DRV.at))):"";
+ const t=!on?"":st==="run"?"đang đồng bộ…":st==="err"?"chưa đồng bộ được – xem Cài đặt":at?"đã đồng bộ lúc "+at:"chờ đồng bộ";
+ sb.innerHTML=on?`<span class="dot ${st==="err"?"err":st==="run"?"warn":""}"></span>Drive: ${esc(t)}`:"";
+ msg.textContent=!on?(MEMONLY?"Trình duyệt này không cho lưu cơ sở dữ liệu nên không đồng bộ được.":"Chưa kết nối."):st==="err"?drvErrTxt:st==="run"?"Đang đồng bộ…":at?"Đang đồng bộ tự động. Lần gần nhất: "+at+".":"Đã lưu cài đặt, đang chờ đồng bộ.";
+
+ bkStatus();$("#drv_off").hidden=!on;$("#drv_now").hidden=!on;
+ $("#sbpriv").textContent=on?"Dữ liệu người bệnh lưu trên máy này và trong Google Drive của anh.":"Dữ liệu người bệnh chỉ lưu trên máy này.";
+}
+function drvOff(){DRV=null;try{localStorage.removeItem(DRVK)}catch(e){}clearTimeout(drvT);sdbReset().catch(()=>{});$("#drv_url").value="";$("#drv_key").value="";drvStatus()}
+function drvInit(){
+ $("#drv_url").value=DRV&&DRV.url||"";$("#drv_key").value=DRV&&DRV.key||"";
+ $("#drv_save").onclick=async()=>{
+  const url=$("#drv_url").value.trim(),key=$("#drv_key").value.trim();
+  if(MEMONLY){drvStatus();return}
+  if(!DRV_URL.test(url)){$("#drv_msg").textContent="Địa chỉ phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec";return}
+  if(!key){$("#drv_msg").textContent="Dán mã bí mật lấy từ Nhật ký thực thi của hàm caiDat.";return}
+  DRV={url,key};LS.set(DRVK,DRV);drvStatus();await drvSync();
+ };
+ $("#drv_now").onclick=()=>drvSync();
+ $("#drv_off").onclick=e=>confirm2(e.currentTarget,"Bấm lần nữa để ngắt",()=>{drvOff();toast("Đã ngắt Google Drive. Dữ liệu trên máy và trên Drive vẫn còn.")});
+ $("#drv_copy").onclick=async()=>{
+  const code=$("#gsCode").textContent.trim()+"\n";
+  try{await navigator.clipboard.writeText(code);$("#drv_copymsg").textContent="Đã chép. Sang script.google.com và dán vào (Ctrl+V)."}
+  catch(e){const t=$("#drv_code");t.value=code;t.hidden=false;t.focus();t.select();$("#drv_copymsg").textContent="Bấm Ctrl+C để chép đoạn mã đang được bôi đen."}
+ };
+ setInterval(()=>{if(!document.hidden)drvSync()},30e3);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)drvSoon()});
+ addEventListener("online",drvSoon);
+ onDataChange=drvSoon;onDelete=drvDel;
+ drvStatus();drvSync();
+}
+/* khôi phục từ file: mục thêm lại được coi là mới sửa, không bị coi là đã xóa */
+function drvRestore(k,o){if(!drvOn())return;o.u=Date.now();sdbWrite([["t",k,undefined]]).catch(()=>{})}
+
 /* ===================== CÀI ĐẶT ===================== */
 function applyClinic(){const C=CLI();$("#brandt").textContent="PHÒNG KHÁM";$("#brands").textContent=[C.doc?(C.title?C.title+" ":"")+C.doc:"",C.l2||C.l1].filter(Boolean).join(" · ")||"Quản lý khám chữa bệnh"}
 function openSet(sec){
@@ -2510,7 +2906,7 @@ function bkStatus(st){
  else if(BKH&&BKST==="err"){s=`<a href="#" id="sbbkfix" style="color:var(--danger);font-weight:600">⚠ Lỗi ghi file sao lưu – bấm để thử lại</a>`;m="Không ghi được file sao lưu (file bị xóa, đổi tên hoặc thư mục không còn). Bấm “Tự sao lưu vào file” để chọn lại."}
  else if(BKH){s=`Tự sao lưu: ${esc(BKH.name)}${bk.at?" · "+(dOf(bk.at)===todayStr()?tstr(bk.at):fmtD(dOf(bk.at))):""}`;m=`Đang tự sao lưu vào file “${BKH.name}” mỗi khi có thay đổi.`}
  else if(bk.at){s=`Sao lưu gần nhất ${fmtD(dOf(bk.at))}`;m=`Lần sao lưu gần nhất: ${fmtD(dOf(bk.at))} ${tstr(bk.at)}.`}
- else if(DB.p.some(p=>!p.demo)){s=`<a href="#" id="sbbkset" style="color:var(--warn);font-weight:600">⚠ Chưa sao lưu</a>`;m="Chưa sao lưu lần nào."}
+ else if(!drvOn()&&DB.p.some(p=>!p.demo)){s=`<a href="#" id="sbbkset" style="color:var(--warn);font-weight:600">⚠ Chưa sao lưu</a>`;m="Chưa sao lưu lần nào."}
  el.innerHTML=s;const bm=$("#bkmsg");if(bm&&!bm.dataset.keep)bm.textContent=m;
 }
 $("#sbbk").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();if(a.id==="sbbkfix")bkWrite(true).then(ok=>toast(ok?"Đã sao lưu vào file "+BKH.name:"Chưa ghi được file sao lưu – mở Cài đặt để chọn lại file"));else openSet("bk")};
@@ -2553,7 +2949,7 @@ $("#bk_f").onchange=e=>{
   let add=0,upd=0;
   STO.forEach(s=>(Array.isArray(o[s])?o[s]:[]).forEach(x=>{
    if(!x||!x.id)return;const cur=MAP[s].get(x.id);
-   if(!cur){MAP[s].set(x.id,x);DB[s].push(x);persist(s,x.id,x);add++}
+   if(!cur){drvRestore(s+":"+x.id,x);MAP[s].set(x.id,x);DB[s].push(x);persist(s,x.id,x);add++}
    else if((x.u||0)>(cur.u||0)){Object.keys(cur).forEach(k=>{if(!(k in x))delete cur[k]});Object.assign(cur,x);persist(s,x.id,cur);upd++}
   }));
   const kv=o.kv||{};
@@ -2605,7 +3001,7 @@ async function ghGet(p){
  const j=await r.json();let list=[];try{list=JSON.parse(fromB64(j.content)||"[]")}catch(e){}
  return {sha:j.sha,list};
 }
-function ghQueue(k){const y=SY[k];setDirty(y,true);if(!ghOn()){ghNote();return}clearTimeout(y.tm);y.tm=setTimeout(()=>ghPush(k),1500);gm("đang chờ lưu "+y.label+"…","warn")}
+function ghQueue(k){const y=SY[k];setDirty(y,true);drvSoon();if(!ghOn()){ghNote();return}clearTimeout(y.tm);y.tm=setTimeout(()=>ghPush(k),1500);gm("đang chờ lưu "+y.label+"…","warn")}
 async function ghPush(k){
  const y=SY[k];
  if(!ghOn()){gm("Cần nhập tài khoản, tên kho và mã truy cập trước.","off");return}
@@ -2640,6 +3036,7 @@ function merge3(y,base,local,remote){
 function sameList(y,a,b){const f=l=>l.map(x=>cj(y,x)).sort().join("\n");return a.length===b.length&&f(a)===f(b)}
 let ghAt=0;
 function ghNote(){
+ if(drvOn()){gm("thư viện và đơn mẫu đang đồng bộ qua Google Drive","off");return}
  const n=Object.values(SY).filter(isDirty).map(y=>y.label);
  gm(n.length?"có thay đổi "+n.join(", ")+" chỉ lưu trên máy này (chưa có mã truy cập để lưu lên GitHub)"
   :"đã nhận thư viện và đơn mẫu từ kho pkham"+(ghAt?" lúc "+tstr(ghAt):""),n.length?"warn":"off");
@@ -2686,7 +3083,7 @@ $("#gh_save").onclick=()=>{
 $("#gh_pull").onclick=()=>{ghPull("lib",false,true);ghPull("tpl",false,true)};
 $("#gh_push").onclick=()=>{ghPush("lib");ghPush("tpl")};
 $("#gh_clear").onclick=()=>{GH.t="";GHE=false;GH.off=true;persistGH();ghFields();gm("đã xóa mã truy cập khỏi máy này.","off")};
-function ghSync(){Object.keys(SY).forEach(k=>{const y=SY[k];if(y.busy)return;if(ghOn()&&isDirty(y))ghPush(k);else ghPull(k,ghOn(),false)})}
+function ghSync(){if(drvOn()&&!ghOn()&&LIB.length)return;Object.keys(SY).forEach(k=>{const y=SY[k];if(y.busy)return;if(ghOn()&&isDirty(y))ghPush(k);else ghPull(k,ghOn(),false)})}
 let ghLast=0;
 function ghStartup(){
  if(!isTidy()){tidyLib(true);storeLib();renderLib()}
@@ -2761,8 +3158,8 @@ function demoDel(){
 $("#demo_add").onclick=()=>{if(DB.p.some(p=>p.demo)){$("#demomsg").textContent="Đã có dữ liệu mẫu. Xóa đi trước nếu muốn tạo lại.";return}demoAdd()};
 $("#demo_del").onclick=e=>confirm2(e.currentTarget,"Bấm lần nữa để xóa",demoDel);
 $("#wipe").onclick=e=>confirm2(e.currentTarget,"Bấm lần nữa: XÓA HẾT",()=>{
- if(!confirm("Xóa TOÀN BỘ người bệnh, lượt khám, lịch hẹn, phiếu thu, chi phí trên máy này?\n\nKhông thể hoàn tác. Anh đã tải file sao lưu chưa?\n(Cài đặt, danh mục, thư viện thuốc và đơn mẫu được giữ lại.)"))return;
- V=null;STO.forEach(s=>DB[s].slice().forEach(o=>del(s,o.id)));flush();closeVisit();refreshLists();route();
+ if(!confirm("Xóa TOÀN BỘ người bệnh, lượt khám, lịch hẹn, phiếu thu, chi phí trên máy này?\n\nKhông thể hoàn tác. Anh đã tải file sao lưu chưa?\n(Cài đặt, danh mục, thư viện thuốc và đơn mẫu được giữ lại. Nếu đang nối Google Drive thì sẽ ngắt trước, dữ liệu trên Drive không bị xóa.)"))return;
+ drvOff();V=null;STO.forEach(s=>DB[s].slice().forEach(o=>del(s,o.id)));flush();closeVisit();refreshLists();route();
  $("#demomsg").textContent="Đã xóa toàn bộ dữ liệu người bệnh trên máy này.";toast("Đã xóa toàn bộ dữ liệu");
 });
 
@@ -2775,7 +3172,7 @@ setInterval(()=>{const t=todayStr();if(t!==DAY){DAY=t;$("#today").textContent=ne
  applyClinic();refreshLists();renderLib();renderTpl();
  let pv="1";try{pv=localStorage.getItem(PVK)||"1"}catch(e){}setPv(pv!=="0");
  if(!/^#\/\w/.test(location.hash))history.replaceState(null,"","#/tongquan");
- route();sbData();setSave(0);bkInit();ghStartup();
+ route();sbData();setSave(0);bkInit();ghStartup();drvInit();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 })();
 </script>
