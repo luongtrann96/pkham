@@ -1108,7 +1108,7 @@ function dongBo_(q) {
   </div>
   <div class="sec">
    <h3>Đồng bộ GitHub (thư viện thuốc + đơn mẫu)</h3>
-   <p class="hint">Thư viện thuốc và đơn mẫu của phòng khám nằm trong kho <b>pkham</b>, <b>chạy riêng</b>, không ảnh hưởng trang kê đơn (kho Donthuoc). Tự cập nhật khi mở trang, 5 phút một lần và khi quay lại cửa sổ. Thêm/sửa/xóa thuốc sẽ tự lưu lên GitHub khi trang đã được khóa bằng công cụ mã hóa (có gắn mã truy cập); chưa có mã thì chỉ lưu trên máy này. <b>Thông tin người bệnh không bao giờ gửi lên GitHub.</b></p>
+   <p class="hint">Thư viện thuốc và đơn mẫu của phòng khám nằm trong kho <b>pkham</b>, <b>chạy riêng</b>, không ảnh hưởng trang kê đơn (kho Donthuoc). Tự cập nhật khi mở trang, 5 phút một lần và khi quay lại cửa sổ. Thêm/sửa/xóa thuốc sẽ tự lưu lên GitHub khi trang đã được khóa bằng công cụ mã hóa (có gắn mã truy cập); chưa có mã thì đồng bộ qua Google Drive (nếu đã kết nối ở trên), không thì chỉ lưu trên máy này. <b>Thông tin người bệnh không bao giờ gửi lên GitHub.</b></p>
    <div class="row2"><div><label class="lb" for="gh_o">Tài khoản GitHub</label><input id="gh_o" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div><label class="lb" for="gh_r">Tên kho (repository)</label><input id="gh_r" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
    <label class="lb" for="gh_t">Mã truy cập (token)<span id="gh_emb" style="font-weight:400"></span></label><input id="gh_t" type="password" autocomplete="off" placeholder="github_pat_...">
    <div class="acts"><button class="btn sm pri" id="gh_save">Lưu cài đặt</button><button class="btn sm" id="gh_pull">Tải từ GitHub</button><button class="btn sm" id="gh_push">Đẩy lên GitHub</button><button class="btn sm dng" id="gh_clear">Xóa mã</button></div>
@@ -2835,7 +2835,9 @@ async function drvSync(){
   drvStatus("err")}
  drvBusy=false;if(drvAgain){drvAgain=false;drvSoon()}
 }
+let drvWas=null;
 function drvStatus(st){
+ if(drvWas!==drvOn()){drvWas=drvOn();if(!ghOn())ghNote()}   // nối/ngắt Drive: cập nhật dòng GitHub ở thanh dưới
  const on=drvOn(),sb=$("#sbdr"),msg=$("#drv_msg"),at=on&&DRV.at?(dOf(DRV.at)===todayStr()?tstr(DRV.at):fmtD(dOf(DRV.at))):"";
  const t=!on?"":st==="run"?"đang đồng bộ…":st==="err"?"chưa đồng bộ được – xem Cài đặt":at?"đã đồng bộ lúc "+at:"chờ đồng bộ";
  sb.innerHTML=on?`<span class="dot ${st==="err"?"err":st==="run"?"warn":""}"></span>Drive: ${esc(t)}`:"";
@@ -2991,7 +2993,7 @@ const SY={
  tpl:{p:"don-mau.json",dk:"phongkham_gh_dirty_tpl",label:"đơn mẫu",get:()=>TPL,set:a=>{TPL=a},key:x=>x.name.trim().toLowerCase(),clean:cleanTpl,after:()=>{storeTpl();renderTpl()}}
 };
 const ghOn=()=>!!(GH.t&&GH.o&&GH.r);
-function gm(t,state){$("#ghmsg").textContent=t;$("#sbgh").innerHTML=ghOn()||state?`<span class="dot ${state==="warn"?"warn":state==="off"?"off":""}"></span>GitHub: ${esc(t)}`:""}
+function gm(t,state){$("#ghmsg").textContent=t;$("#sbgh").innerHTML=ghOn()||(state&&!drvOn())?`<span class="dot ${state==="warn"?"warn":state==="off"?"off":""}"></span>GitHub: ${esc(t)}`:""}
 const isDirty=y=>{try{return localStorage.getItem(y.dk)==="1"}catch(e){return false}};
 const setDirty=(y,v)=>{try{v?localStorage.setItem(y.dk,"1"):localStorage.removeItem(y.dk)}catch(e){}};
 const toB64=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
